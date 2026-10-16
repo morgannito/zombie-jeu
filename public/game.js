@@ -1260,7 +1260,11 @@ class LeaderboardSystem {
   loadLeaderboard() {
     const saved = localStorage.getItem('zombieGameLeaderboard');
     if (saved) {
-      return JSON.parse(saved);
+      try {
+        return JSON.parse(saved);
+      } catch (e) {
+        console.warn('[Leaderboard] Données locales corrompues, réinitialisation');
+      }
     }
     return {
       highestScore: 0,
