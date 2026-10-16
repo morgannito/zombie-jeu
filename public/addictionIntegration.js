@@ -507,7 +507,7 @@ class AddictionIntegration {
       stats.achievements = progress.unlocked;
     }
 
-    if (window.dailyChallengeSystem) {
+    if (window.dailyChallengeSystem && Array.isArray(window.dailyChallengeSystem.dailyChallenges)) {
       stats.completedChallenges = window.dailyChallengeSystem.dailyChallenges.filter(c => c.completed).length;
     }
 
