@@ -31,11 +31,20 @@ class SessionManager {
    * @returns {string} Session ID
    */
   getOrCreateSessionId() {
-    let sessionId = localStorage.getItem('zombie_session_id');
+    let sessionId = null;
+    try {
+      sessionId = localStorage.getItem('zombie_session_id');
+    } catch (e) {
+      console.warn('[Session] localStorage indisponible');
+    }
 
     if (!sessionId) {
       sessionId = this.generateUUID();
-      localStorage.setItem('zombie_session_id', sessionId);
+      try {
+        localStorage.setItem('zombie_session_id', sessionId);
+      } catch (e) {
+        console.warn('[Session] Impossible de persister le session ID');
+      }
       console.log('[Session] Created new session ID:', sessionId);
     } else {
       console.log('[Session] Using existing session ID:', sessionId);
