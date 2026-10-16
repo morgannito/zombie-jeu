@@ -33,7 +33,7 @@ function initializeEnhancedSystems() {
 
     // Démarrer la musique du menu après interaction utilisateur
     document.addEventListener('click', () => {
-      if (window.advancedAudio && !window.advancedAudio.music.isPlaying) {
+      if (window.advancedAudio && window.advancedAudio.music && !window.advancedAudio.music.isPlaying) {
         window.advancedAudio.startMusic('menu');
       }
     }, { once: true });
