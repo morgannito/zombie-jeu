@@ -284,6 +284,7 @@ class DailyChallengeSystem {
 
   // Mettre à jour la progression d'un défi
   updateProgress(type, value, metadata = {}) {
+    if (!Number.isFinite(value) || value <= 0) return;
     let updated = false;
 
     // Mettre à jour défis quotidiens
