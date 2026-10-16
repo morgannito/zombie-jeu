@@ -369,8 +369,12 @@ class EventSystem {
   }
 
   loadEventHistory() {
-    const saved = localStorage.getItem('event_history');
-    return saved ? JSON.parse(saved) : {};
+    try {
+      const saved = localStorage.getItem('event_history');
+      return saved ? JSON.parse(saved) : {};
+    } catch (e) {
+      return {};
+    }
   }
 
   // Créer widget d'événements
