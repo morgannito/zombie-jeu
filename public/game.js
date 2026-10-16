@@ -1267,7 +1267,12 @@ class LeaderboardSystem {
   }
 
   loadLeaderboard() {
-    const saved = localStorage.getItem('zombieGameLeaderboard');
+    let saved = null;
+    try {
+      saved = localStorage.getItem('zombieGameLeaderboard');
+    } catch (e) {
+      console.warn('[Leaderboard] localStorage indisponible');
+    }
     if (saved) {
       try {
         return JSON.parse(saved);
@@ -1285,7 +1290,11 @@ class LeaderboardSystem {
   }
 
   saveLeaderboard() {
-    localStorage.setItem('zombieGameLeaderboard', JSON.stringify(this.leaderboard));
+    try {
+      localStorage.setItem('zombieGameLeaderboard', JSON.stringify(this.leaderboard));
+    } catch (e) {
+      console.warn('[Leaderboard] Sauvegarde impossible:', e.message);
+    }
   }
 
   addEntry(player) {
