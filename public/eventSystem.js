@@ -361,7 +361,11 @@ class EventSystem {
 
   // Sauvegarder/charger historique
   saveEventHistory() {
-    localStorage.setItem('event_history', JSON.stringify(this.eventHistory));
+    try {
+      localStorage.setItem('event_history', JSON.stringify(this.eventHistory));
+    } catch (e) {
+      console.warn('[Events] Impossible de sauvegarder l\'historique');
+    }
   }
 
   loadEventHistory() {
