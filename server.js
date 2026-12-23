@@ -175,58 +175,7 @@ function cleanupPlayerBullets(playerId) {
 
 // Générer 3 choix d'upgrades aléatoires avec pondération par rareté
 function generateUpgradeChoices() {
-  const upgradeKeys = Object.keys(LEVEL_UP_UPGRADES);
-  const choices = [];
-  const selectedKeys = new Set();
-
-  // Pondération par rareté : common: 60%, rare: 30%, legendary: 10%
-  while (choices.length < 3 && selectedKeys.size < upgradeKeys.length) {
-    const rand = Math.random();
-    let targetRarity;
-
-    if (rand < 0.60) {
-      targetRarity = 'common';
-    } else if (rand < 0.90) {
-      targetRarity = 'rare';
-    } else {
-      targetRarity = 'legendary';
-    }
-
-    // Trouver un upgrade de cette rareté qui n'a pas déjà été sélectionné
-    const availableUpgrades = upgradeKeys.filter(key =>
-      LEVEL_UP_UPGRADES[key].rarity === targetRarity && !selectedKeys.has(key)
-    );
-
-    if (availableUpgrades.length > 0) {
-      const selectedKey = availableUpgrades[Math.floor(Math.random() * availableUpgrades.length)];
-      selectedKeys.add(selectedKey);
-      choices.push({
-        id: selectedKey,
-        name: LEVEL_UP_UPGRADES[selectedKey].name,
-        description: LEVEL_UP_UPGRADES[selectedKey].description,
-        rarity: LEVEL_UP_UPGRADES[selectedKey].rarity
-      });
-    }
-  }
-
-  // Si on n'a pas réussi à avoir 3 choix avec la pondération, compléter avec n'importe quoi
-  while (choices.length < 3 && selectedKeys.size < upgradeKeys.length) {
-    const availableUpgrades = upgradeKeys.filter(key => !selectedKeys.has(key));
-    if (availableUpgrades.length > 0) {
-      const selectedKey = availableUpgrades[Math.floor(Math.random() * availableUpgrades.length)];
-      selectedKeys.add(selectedKey);
-      choices.push({
-        id: selectedKey,
-        name: LEVEL_UP_UPGRADES[selectedKey].name,
-        description: LEVEL_UP_UPGRADES[selectedKey].description,
-        rarity: LEVEL_UP_UPGRADES[selectedKey].rarity
-      });
-    } else {
-      break;
-    }
-  }
-
-  return choices;
+  return playerManager.generateUpgradeChoices();
 }
 
 // Génération procédurale de salle (Rogue-like)
@@ -1399,7 +1348,7 @@ function gameLoop() {
       if (player.alive && player.hasNickname && distance(loot.x, loot.y, player.x, player.y) < collectRadius) {
         // Donner l'or et l'XP
         player.gold += loot.gold;
-        player.xp += loot.xp;
+        if (Number.isFinite(loot.xp)) player.xp += loot.xp;
 
         // Créer des particules dorées
         createParticles(loot.x, loot.y, '#ffff00', 10);
@@ -2071,7 +2020,7 @@ io.on('connection', (socket) => {
     const upgrade = LEVEL_UP_UPGRADES[validatedData.upgradeId];
 
     // Double vérification (déjà fait dans validateUpgradeData, mais par sécurité)
-    if (!upgrade) {
+    if (!upgrade || typeof upgrade.effect !== 'function') {
       console.error(`[VALIDATION] Upgrade ${validatedData.upgradeId} not found after validation`);
       return;
     }

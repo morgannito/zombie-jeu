@@ -151,7 +151,11 @@ class LeaderboardSystem {
 
   loadScores() {
     const saved = this._safeGetItem('leaderboard_scores');
-    return saved ? JSON.parse(saved) : [];
+    try {
+      return saved ? JSON.parse(saved) : [];
+    } catch (e) {
+      return [];
+    }
   }
 
   savePersonalBest() {
@@ -160,7 +164,11 @@ class LeaderboardSystem {
 
   loadPersonalBest() {
     const saved = this._safeGetItem('personal_best');
-    return saved ? JSON.parse(saved) : null;
+    try {
+      return saved ? JSON.parse(saved) : null;
+    } catch (e) {
+      return null;
+    }
   }
 
   // Créer l'UI du leaderboard

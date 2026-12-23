@@ -284,6 +284,7 @@ class DailyChallengeSystem {
 
   // Mettre à jour la progression d'un défi
   updateProgress(type, value, metadata = {}) {
+    if (!Number.isFinite(value) || value <= 0) return;
     let updated = false;
 
     // Mettre à jour défis quotidiens
@@ -426,7 +427,11 @@ class DailyChallengeSystem {
 
   loadChallenges() {
     const saved = localStorage.getItem('daily_challenges');
-    return saved ? JSON.parse(saved) : { daily: [], weekly: [] };
+    try {
+      return saved ? JSON.parse(saved) : { daily: [], weekly: [] };
+    } catch (e) {
+      return { daily: [], weekly: [] };
+    }
   }
 
   saveLastReset(data) {
@@ -435,7 +440,11 @@ class DailyChallengeSystem {
 
   loadLastReset() {
     const saved = localStorage.getItem('challenges_last_reset');
-    return saved ? JSON.parse(saved) : {};
+    try {
+      return saved ? JSON.parse(saved) : {};
+    } catch (e) {
+      return {};
+    }
   }
 
   saveLoginStreak() {
@@ -457,7 +466,11 @@ class DailyChallengeSystem {
 
   loadProgress() {
     const saved = localStorage.getItem('challenges_progress');
-    return saved ? JSON.parse(saved) : {};
+    try {
+      return saved ? JSON.parse(saved) : {};
+    } catch (e) {
+      return {};
+    }
   }
 
   saveProgress() {

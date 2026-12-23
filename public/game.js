@@ -31,11 +31,20 @@ class SessionManager {
    * @returns {string} Session ID
    */
   getOrCreateSessionId() {
-    let sessionId = localStorage.getItem('zombie_session_id');
+    let sessionId = null;
+    try {
+      sessionId = localStorage.getItem('zombie_session_id');
+    } catch (e) {
+      console.warn('[Session] localStorage indisponible');
+    }
 
     if (!sessionId) {
       sessionId = this.generateUUID();
-      localStorage.setItem('zombie_session_id', sessionId);
+      try {
+        localStorage.setItem('zombie_session_id', sessionId);
+      } catch (e) {
+        console.warn('[Session] Impossible de persister le session ID');
+      }
       console.log('[Session] Created new session ID:', sessionId);
     } else {
       console.log('[Session] Using existing session ID:', sessionId);
@@ -1258,9 +1267,18 @@ class LeaderboardSystem {
   }
 
   loadLeaderboard() {
-    const saved = localStorage.getItem('zombieGameLeaderboard');
+    let saved = null;
+    try {
+      saved = localStorage.getItem('zombieGameLeaderboard');
+    } catch (e) {
+      console.warn('[Leaderboard] localStorage indisponible');
+    }
     if (saved) {
-      return JSON.parse(saved);
+      try {
+        return JSON.parse(saved);
+      } catch (e) {
+        console.warn('[Leaderboard] Données locales corrompues, réinitialisation');
+      }
     }
     return {
       highestScore: 0,
@@ -1272,7 +1290,11 @@ class LeaderboardSystem {
   }
 
   saveLeaderboard() {
-    localStorage.setItem('zombieGameLeaderboard', JSON.stringify(this.leaderboard));
+    try {
+      localStorage.setItem('zombieGameLeaderboard', JSON.stringify(this.leaderboard));
+    } catch (e) {
+      console.warn('[Leaderboard] Sauvegarde impossible:', e.message);
+    }
   }
 
   addEntry(player) {

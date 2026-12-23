@@ -361,12 +361,20 @@ class EventSystem {
 
   // Sauvegarder/charger historique
   saveEventHistory() {
-    localStorage.setItem('event_history', JSON.stringify(this.eventHistory));
+    try {
+      localStorage.setItem('event_history', JSON.stringify(this.eventHistory));
+    } catch (e) {
+      console.warn('[Events] Impossible de sauvegarder l\'historique');
+    }
   }
 
   loadEventHistory() {
-    const saved = localStorage.getItem('event_history');
-    return saved ? JSON.parse(saved) : {};
+    try {
+      const saved = localStorage.getItem('event_history');
+      return saved ? JSON.parse(saved) : {};
+    } catch (e) {
+      return {};
+    }
   }
 
   // Créer widget d'événements
